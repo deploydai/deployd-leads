@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deployd — Lead Finder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --border: rgba(255,255,255,0.08);
+      --border-hover: rgba(255,255,255,0.15);
+      --text: #f0f0f0;
+      --muted: #8b8fa8;
+      --blue: #3B6EF6;
+      --blue-bg: rgba(59,110,246,0.12);
+      --green: #22c55e;
+      --green-bg: rgba(34,197,94,0.12);
+      --red: #ef4444;
+      --red-bg: rgba(239,68,68,0.12);
+      --amber: #f59e0b;
+    }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .topbar { padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+    .topbar-logo { font-size: 16px; font-weight: 600; color: var(--blue); }
+    .topbar-title { font-size: 14px; color: var(--muted); }
+    .main { max-width: 900px; margin: 0 auto; padding: 32px 24px; }
+    h1 { font-size: 22px; font-weight: 600; margin-bottom: 6px; }
+    .subtitle { font-size: 14px; color: var(--muted); margin-bottom: 28px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+    .card-title { font-size: 12px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    input, select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      height: 38px;
+      padding: 0 12px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus { border-color: var(--blue); }
+    input[type="password"] { font-family: monospace; font-size: 13px; }
+    .input-wide { flex: 1; min-width: 180px; }
+    .btn {
+      height: 38px; padding: 0 18px; border-radius: 8px; font-family: inherit; font-size: 14px;
+      font-weight: 500; cursor: pointer; border: 1px solid var(--border); background: transparent;
+      color: var(--text); transition: all 0.15s; white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--border-hover); background: rgba(255,255,255,0.05); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-primary:hover { opacity: 0.88; background: var(--blue); }
+    .btn-export { background: var(--green-bg); border-color: rgba(34,197,94,0.3); color: var(--green); }
+    .btn-export:hover { opacity: 0.85; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+    .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+    .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .stat-val { font-size: 24px; font-weight: 600; }
+    .stat-val.blue { color: var(--blue); }
+    .stat-val.green { color: var(--green); }
+    .stat-val.amber { color: var(--amber); }
+    .info { background: var(--blue-bg); border: 1px solid rgba(59,110,246,0.2); border-radius: 8px; padding: 12px 16px; font-size: 13px; color: #93b4ff; line-height: 1.7; margin-bottom: 16px; }
+    .info code { background: rgba(59,110,246,0.2); padding: 2px 6px; border-radius: 4px; font-family: monospace; font-size: 12px; }
+    .error { background: var(--red-bg); border: 1px solid rgba(239,68,68,0.25); border-radius: 8px; padding: 12px 16px; font-size: 13px; color: #fca5a5; margin-bottom: 16px; }
+    .status { font-size: 13px; color: var(--muted); padding: 16px 0; text-align: center; }
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
+    thead th { background: rgba(255,255,255,0.03); padding: 10px 14px; text-align: left; font-weight: 500; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border); }
+    tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(255,255,255,0.03); }
+    td { padding: 10px 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .badge { display: inline-block; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 999px; }
+    .badge-no { background: var(--red-bg); color: #fca5a5; border: 1px solid rgba(239,68,68,0.2); }
+    .badge-yes { background: var(--green-bg); color: #86efac; border: 1px solid rgba(34,197,94,0.2); }
+    .maps-link { color: var(--blue); text-decoration: none; font-size: 12px; }
+    .maps-link:hover { text-decoration: underline; }
+    .name-cell { font-weight: 500; }
+    .phone-cell { font-family: monospace; font-size: 12px; color: var(--muted); }
+    @media (max-width: 600px) {
+      .stats { grid-template-columns: 1fr 1fr; }
+      .row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="topbar-logo">deployd</span>
+  <span class="topbar-title">/ lead finder</span>
+</div>
+
+<div class="main">
+  <h1>Lead finder</h1>
+  <p class="subtitle">Find small businesses without a website — potential Deployd clients</p>
+
+  <div class="info">
+    <strong>Before searching:</strong> run the proxy on your Mac → <code>node server.js</code> → then search below.
+    The proxy must be running at <code>localhost:3001</code>.
+  </div>
+
+  <div class="card">
+    <div class="card-title">Configuration</div>
+    <div class="row" style="margin-bottom:10px;">
+      <input type="password" class="input-wide" id="apikey" placeholder="Google Places API key (AIza...)" />
+    </div>
+    <div class="row">
+      <input type="text" class="input-wide" id="query" placeholder="Search term: clinic, dental, salon, pharmacy..." value="clinic" />
+      <input type="text" id="location" placeholder="Location" value="Gurgaon, Haryana" style="width:200px;" />
+      <button class="btn btn-primary" id="searchBtn" onclick="startSearch()">&#x2315; Search</button>
+    </div>
+  </div>
+
+  <div class="row" style="margin-bottom:16px; gap:8px; align-items:center;">
+    <select id="filterWeb">
+      <option value="no">No website only</option>
+      <option value="all">All businesses</option>
+    </select>
+    <select id="filterRating">
+      <option value="0">Any rating</option>
+      <option value="3">3+ stars</option>
+      <option value="4">4+ stars</option>
+    </select>
+    <button class="btn btn-export" id="exportBtn" onclick="exportCSV()" style="display:none;">&#x2193; Export CSV</button>
+  </div>
+
+  <div class="stats" id="stats" style="display:none;">
+    <div class="stat"><div class="stat-label">Total found</div><div class="stat-val blue" id="statTotal">0</div></div>
+    <div class="stat"><div class="stat-label">No website</div><div class="stat-val green" id="statNoWeb">0</div></div>
+    <div class="stat"><div class="stat-label">Hot leads (4★, no web)</div><div class="stat-val amber" id="statHot">0</div></div>
+  </div>
+
+  <div id="errorBox" class="error" style="display:none;"></div>
+  <div id="statusMsg" class="status"></div>
+
+  <div class="table-wrap" id="tableWrap" style="display:none;">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:26%">Business name</th>
+          <th style="width:16%">Phone</th>
+          <th style="width:20%">Area</th>
+          <th style="width:10%">Rating</th>
+          <th style="width:13%">Website</th>
+          <th style="width:15%">Maps</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const PROXY = 'http://localhost:3001';
+let allLeads = [];
+
+async function proxyFetch(endpoint, params) {
+  const qs = new URLSearchParams(params).toString();
+  const res = await fetch(`${PROXY}/${endpoint}?${qs}`);
+  if (!res.ok) throw new Error('Proxy not reachable. Is server.js running? Run: node server.js');
+  return res.json();
+}
+
+async function startSearch() {
+  const apiKey = document.getElementById('apikey').value.trim();
+  const query = document.getElementById('query').value.trim();
+  const location = document.getElementById('location').value.trim();
+  if (!apiKey) { showError('Please enter your Google Places API key.'); return; }
+  if (!query) { showError('Please enter a search term.'); return; }
+
+  document.getElementById('errorBox').style.display = 'none';
+  document.getElementById('tableWrap').style.display = 'none';
+  document.getElementById('exportBtn').style.display = 'none';
+  document.getElementById('stats').style.display = 'none';
+  const btn = document.getElementById('searchBtn');
+  btn.disabled = true; btn.textContent = 'Searching...';
+  allLeads = [];
+
+  try {
+    setStatus('Geocoding location...');
+    const geo = await proxyFetch('geocode', { address: location, key: apiKey });
+    let lat = 28.4595, lng = 77.0266;
+    if (geo.results && geo.results.length > 0) {
+      lat = geo.results[0].geometry.location.lat;
+      lng = geo.results[0].geometry.location.lng;
+    }
+
+    let places = [], pageToken = null, pages = 0;
+    do {
+      if (pageToken) await new Promise(r => setTimeout(r, 2200));
+      const params = { query, location: `${lat},${lng}`, key: apiKey };
+      if (pageToken) params.pagetoken = pageToken;
+      const data = await proxyFetch('nearbysearch', params);
+      if (data.status === 'REQUEST_DENIED') { showError('API key error: ' + (data.error_message || 'Request denied. Enable Places API in Google Cloud.')); return; }
+      if (data.results) places = places.concat(data.results);
+      pageToken = data.next_page_token || null;
+      pages++;
+      setStatus(`Found ${places.length} businesses, fetching details...`);
+    } while (pageToken && pages < 3);
+
+    let done = 0;
+    for (const place of places) {
+      const d = await proxyFetch('details', { place_id: place.place_id, key: apiKey });
+      const r = d.result || {};
+      allLeads.push({
+        name: r.name || place.name,
+        phone: r.formatted_phone_number || '',
+        area: r.vicinity || place.vicinity || '',
+        rating: r.rating || place.rating || '',
+        website: r.website || '',
+        mapsUrl: r.url || `https://www.google.com/maps/place/?q=place_id:${place.place_id}`
+      });
+      done++;
+      if (done % 5 === 0) setStatus(`Fetched ${done}/${places.length} details...`);
+    }
+    renderTable();
+  } catch (e) {
+    showError(e.message);
+  }
+
+  btn.disabled = false; btn.textContent = '⌕ Search';
+}
+
+function getFiltered() {
+  const filterWeb = document.getElementById('filterWeb').value;
+  const minRating = parseFloat(document.getElementById('filterRating').value);
+  return allLeads.filter(l => {
+    if (filterWeb === 'no' && l.website) return false;
+    if (minRating > 0 && l.rating && l.rating < minRating) return false;
+    return true;
+  });
+}
+
+function renderTable() {
+  const leads = getFiltered();
+  document.getElementById('statTotal').textContent = allLeads.length;
+  document.getElementById('statNoWeb').textContent = allLeads.filter(l => !l.website).length;
+  document.getElementById('statHot').textContent = allLeads.filter(l => !l.website && l.rating >= 4).length;
+  document.getElementById('stats').style.display = 'grid';
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = '';
+  if (!leads.length) { setStatus('No results match filters.'); document.getElementById('tableWrap').style.display = 'none'; return; }
+  setStatus('');
+  document.getElementById('tableWrap').style.display = 'block';
+  document.getElementById('exportBtn').style.display = 'inline-block';
+  for (const l of leads) {
+    const tr = document.createElement('tr');
+    const areaShort = (l.area || '').split(',')[0];
+    tr.innerHTML = `
+      <td class="name-cell" title="${l.name}">${l.name}</td>
+      <td class="phone-cell">${l.phone || '<span style="color:#4b5063">—</span>'}</td>
+      <td title="${l.area}">${areaShort}</td>
+      <td>${l.rating ? '⭐ ' + l.rating : '—'}</td>
+      <td>${l.website ? '<span class="badge badge-yes">Yes</span>' : '<span class="badge badge-no">No</span>'}</td>
+      <td><a href="${l.mapsUrl}" target="_blank" class="maps-link">📍 Open</a></td>`;
+    tbody.appendChild(tr);
+  }
+}
+
+function exportCSV() {
+  const leads = getFiltered();
+  const rows = [['Business Name','Phone','Area','Rating','Website','Google Maps']];
+  for (const l of leads) rows.push([`"${(l.name||'').replace(/"/g,'""')}"`, l.phone||'', `"${(l.area||'').replace(/"/g,'""')}"`, l.rating||'', l.website||'', l.mapsUrl||'']);
+  const blob = new Blob([rows.map(r=>r.join(',')).join('\n')], {type:'text/csv'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'deployd_leads.csv'; a.click();
+}
+
+function showError(msg) {
+  document.getElementById('errorBox').textContent = msg;
+  document.getElementById('errorBox').style.display = 'block';
+  setStatus('');
+  const btn = document.getElementById('searchBtn');
+  btn.disabled = false; btn.textContent = '⌕ Search';
+}
+
+function setStatus(msg) { document.getElementById('statusMsg').textContent = msg; }
+
+document.getElementById('filterWeb').addEventListener('change', () => { if (allLeads.length) renderTable(); });
+document.getElementById('filterRating').addEventListener('change', () => { if (allLeads.length) renderTable(); });
+</script>
+</body>
+</html>
